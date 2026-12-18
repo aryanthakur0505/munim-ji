@@ -449,7 +449,7 @@ async function sendTurn(text) {
     renderPending(data.pending);
     renderReminder(data.reminder);
     ledger = data.ledger;
-    speak(data.reply);
+    speak(data.speak ?? data.reply); // names already in Devanagari for the Hindi voice
     status(T("ready"));
   } catch (err) {
     addMsg("Error: " + err.message, "bot err");

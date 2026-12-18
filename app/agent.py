@@ -20,6 +20,7 @@ from urllib.parse import quote
 
 from .ledger import Ledger
 from .llm import ToolResult, make_backend
+from .speech import for_hindi_voice
 
 SHOP_NAME = os.getenv("SHOP_NAME", "Kirana Store")
 MAX_TOOL_ROUNDS = 8
@@ -450,8 +451,11 @@ class Agent:
         if not reply:
             reply, shown = session.pick(EMPTY_BOTH)
         return {
-            "reply": reply,    # spoken aloud, in the voice language
+            "reply": reply,    # the reply in the voice language (kept in history and logs)
             "display": shown,  # shown in the chat, in the screen language
+            # what the browser speaks: the Hindi voice stalls on English letters, so names
+            # like "Raju bhaiya" are rewritten in Devanagari for speech only (see speech.py)
+            "speak": for_hindi_voice(reply) if session.voice == "hi" else reply,
             "pending": session.pending,
             "reminder": session.reminder,
             "tools_used": tools_used,

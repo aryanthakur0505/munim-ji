@@ -87,7 +87,9 @@ def log_turn(record: dict) -> None:
 
 @app.get("/")
 def index():
-    return FileResponse(ROOT / "static" / "index.html")
+    # no-cache: browsers must check for a newer page each time, so a fix reaches them on reload
+    # (the page then loads app.js?v=N, so changing N also refreshes the script)
+    return FileResponse(ROOT / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/ledger")
