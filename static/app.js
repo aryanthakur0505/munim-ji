@@ -179,6 +179,7 @@ async function api(path, options = {}) {
     headers: { "Content-Type": "application/json" }, ...options,
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
+  if (res.status === 401) { location.href = "/login"; throw new Error("PIN required"); } // shop PIN (auth.py)
   const raw = await res.text();
   let data;
   try { data = JSON.parse(raw); } catch { throw new Error(raw.slice(0, 120) || res.statusText); }

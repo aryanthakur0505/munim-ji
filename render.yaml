@@ -1,0 +1,26 @@
+# Render Blueprint: Render reads this file to create the web service.
+# Dashboard: New > Blueprint > pick this repo. It asks for the values marked sync: false.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: munim-ji
+    runtime: python
+    plan: free                      # sleeps after 15 min idle; ~1 min to wake up
+    buildCommand: pip install -r requirements.txt
+    # One process only: the khata is one SQLite file and sessions live in memory.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit       # every push to GitHub redeploys
+    envVars:
+      - key: GEMINI_API_KEY         # typed in the dashboard, never stored in the repo
+        sync: false
+      - key: SHOP_PIN               # 6+ digits; the app refuses to start without it
+        sync: false
+      - key: SHOP_NAME
+        sync: false
+      - key: SESSION_SECRET         # random value made by Render; signs the login cookie
+        generateValue: true
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: DEMO_DATA              # free plan wipes the khata file: refill demo customers
+        value: "1"

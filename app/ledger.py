@@ -11,11 +11,21 @@ we always compute it, so it can never drift out of sync with the entries.
 """
 
 import difflib
+import os
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "kirana.db"
+
+def default_db_path() -> Path:
+    """kirana.db in the project folder, or wherever KIRANA_DB_PATH points (e.g. a server disk)."""
+    custom = os.getenv("KIRANA_DB_PATH", "").strip()
+    path = Path(custom) if custom else Path(__file__).resolve().parent.parent / "kirana.db"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+DB_PATH = default_db_path()
 
 
 def connect(db_path: Path | str = DB_PATH) -> sqlite3.Connection:
@@ -186,3 +196,24 @@ class Ledger:
             (limit,),
         ).fetchall()
         return [dict(r) for r in rows]
+
+
+DEMO_ENTRIES = [  # (customer, kind, amount, items): the customers from the demo video
+    ("Sharma ji", "credit", 500, "पाँच किलो आटा, तेल"),
+    ("Sharma ji", "payment", 180, ""),
+    ("Raju bhaiya", "credit", 150, "दूध, ब्रेड"),
+    ("Sharma aunty", "credit", 120, "चीनी"),
+    ("Sharma aunty", "payment", 30, ""),
+]
+
+
+def seed_demo(ledger: "Ledger") -> bool:
+    """Fill an EMPTY khata with demo customers (used on free hosting, where the file is wiped).
+    Never touches a khata that already has customers. Returns True if it added anything."""
+    if ledger.all_names():
+        return False
+    for name, kind, amount, items in DEMO_ENTRIES:
+        if not ledger.get_customer(name):
+            ledger.add_customer(name)
+        ledger.add_entry(name, kind, amount, items, said="")
+    return True

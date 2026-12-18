@@ -6,6 +6,7 @@ Run:  uvicorn app.main:app --reload --port 8000
 import csv
 import io
 import json
+import os
 import threading
 import time
 from datetime import datetime
@@ -15,25 +16,35 @@ from dotenv import load_dotenv
 
 load_dotenv()  # must run before importing agent, which reads env vars
 
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from typing import Literal  # noqa: E402
 
 from fastapi.responses import FileResponse, RedirectResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
+from . import auth  # noqa: E402
 from .agent import SHOP_NAME, Agent, Session  # noqa: E402
-from .ledger import Ledger, connect  # noqa: E402
+from .ledger import Ledger, connect, seed_demo  # noqa: E402
 from .llm import ProviderAuthError, ProviderTemporaryError  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG_FILE = ROOT / "logs" / "turns.jsonl"
 LOG_FILE.parent.mkdir(exist_ok=True)
 
+# On a public server the khata must not be open to anyone with the link.
+if os.getenv("RENDER") and not auth.enabled():
+    raise RuntimeError("SHOP_PIN is not set. Add it in the Render dashboard (Environment) before going live.")
+
 app = FastAPI(title="Munim ji - kirana udhaar voice agent")
+app.middleware("http")(auth.gate)  # every request passes the shop-PIN check first (see auth.py)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 ledger = Ledger(connect())
+# Free hosting wipes the khata file when the server sleeps or restarts. With DEMO_DATA=1 an
+# empty khata is refilled with the demo customers, so a demo link never opens blank.
+if os.getenv("DEMO_DATA", "").strip() == "1":
+    seed_demo(ledger)
 sessions: dict[str, Session] = {}
 lock = threading.Lock()  # one shop, one ledger: handle one turn at a time
 _agent: Agent | None = None
@@ -90,6 +101,22 @@ def index():
     # no-cache: browsers must check for a newer page each time, so a fix reaches them on reload
     # (the page then loads app.js?v=N, so changing N also refreshes the script)
     return FileResponse(ROOT / "static" / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/health")
+def health():
+    """For the host's health check: answers without the PIN and without touching the model."""
+    return {"ok": True}
+
+
+@app.get("/login")
+def login_form():
+    return auth.login_page() if auth.enabled() else RedirectResponse("/")
+
+
+@app.post("/login")
+async def login(request: Request):
+    return await auth.login_submit(request)
 
 
 @app.get("/api/ledger")

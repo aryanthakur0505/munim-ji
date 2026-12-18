@@ -54,6 +54,27 @@ pytest -q
 
 Fake model clients play back scripted tool calls for both Claude and Gemini, so the tests cover our own code: ledger math, name matching, the confirm-before-save rule, the agent loop with each backend, and the HTTP API. The Gemini tests use the real `google-genai` types, so a bad tool schema fails here instead of in a live demo.
 
+### Deploy on Render (free)
+
+The repo includes [`render.yaml`](render.yaml), so Render sets the service up for you:
+
+1. Sign in at [render.com](https://render.com) with GitHub.
+2. **New → Blueprint**, then pick this repository.
+3. Render asks for three values (they stay in Render, never in the repo):
+   - `GEMINI_API_KEY`: your Gemini key
+   - `SHOP_PIN`: a PIN of 6 or more digits; the app asks for it before opening
+   - `SHOP_NAME`: shown on screen and in reminders
+4. Deploy. Render gives an `https://….onrender.com` link. Open it in Chrome on Android, enter the PIN once, and allow the microphone.
+
+Every push to GitHub redeploys automatically.
+
+**What the free plan means for this app**
+- It sleeps after 15 minutes with no visitors; the next visit takes about a minute to wake it.
+- Its files are wiped on sleep, restart and redeploy, and that includes `kirana.db`. `DEMO_DATA=1` (set in `render.yaml`) refills an empty khata with the demo customers, so a demo link never opens blank. For a real shop, use a paid plan with a disk and set `KIRANA_DB_PATH` to a file on it (for example `/var/data/kirana.db`).
+- Without `SHOP_PIN` the app refuses to start on Render, so the khata is never open to anyone with the link.
+
+**Security, in short:** the PIN check runs before every page and API call ([`app/auth.py`](app/auth.py)). The login cookie holds a signature of the PIN, not the PIN itself. Wrong guesses are limited to 5 per address and 30 in total every 10 minutes.
+
 ---
 
 ## How it works
