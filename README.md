@@ -54,9 +54,25 @@ pytest -q
 
 Fake model clients play back scripted tool calls for both Claude and Gemini, so the tests cover our own code: ledger math, name matching, the confirm-before-save rule, the agent loop with each backend, and the HTTP API. The Gemini tests use the real `google-genai` types, so a bad tool schema fails here instead of in a live demo.
 
-### Deploy on Render (free)
+### Deploy on Railway (free, no card)
 
-The repo includes [`render.yaml`](render.yaml), so Render sets the service up for you:
+Railway's Free plan is $0 with $5 of usage credit a month and needs no credit card. Railway detects FastAPI and runs `uvicorn main:app`; the root [`main.py`](main.py) points it at the app, so there is no config file to write.
+
+1. Sign in at [railway.com](https://railway.com) with GitHub. If it says "Limited Trial", verify at railway.com/verify: unverified accounts can't reach outside APIs such as Gemini.
+2. **New Project → Deploy from GitHub repo**, then pick this repository.
+3. On the service, open **Variables** and add:
+   - `GEMINI_API_KEY`: your Gemini key
+   - `SHOP_PIN`: 6 or more digits (the app refuses to start without it)
+   - `SHOP_NAME`: shown on screen and in reminders
+   - `DEMO_DATA` = `1` (optional: an empty khata starts with the demo customers)
+4. Add a **volume** (right-click the project canvas → Volume, or ⌘K / Ctrl+K), attach it to the service with mount path `/data`. The app stores `kirana.db` there automatically (it reads `RAILWAY_VOLUME_MOUNT_PATH`), so entries survive restarts.
+5. Service **Settings → Networking → Generate Domain**. Open the `https://….up.railway.app` link in Chrome on Android, enter the PIN, allow the microphone.
+
+The Free plan sleeps the app after 5–10 minutes without traffic; the first visit after that can take a few seconds (refresh if you see a 502). If the monthly credit runs out, the app stops until next month; with no card on file there is nothing to charge.
+
+### Deploy on Render
+
+The repo also includes [`render.yaml`](render.yaml), so Render can set the service up for you:
 
 1. Sign in at [render.com](https://render.com) with GitHub.
 2. **New → Blueprint**, then pick this repository.
@@ -71,9 +87,9 @@ Every push to GitHub redeploys automatically.
 **What the free plan means for this app**
 - It sleeps after 15 minutes with no visitors; the next visit takes about a minute to wake it.
 - Its files are wiped on sleep, restart and redeploy, and that includes `kirana.db`. `DEMO_DATA=1` (set in `render.yaml`) refills an empty khata with the demo customers, so a demo link never opens blank. For a real shop, use a paid plan with a disk and set `KIRANA_DB_PATH` to a file on it (for example `/var/data/kirana.db`).
-- Without `SHOP_PIN` the app refuses to start on Render, so the khata is never open to anyone with the link.
+- Without `SHOP_PIN` the app refuses to start on Render or Railway, so the khata is never open to anyone with the link.
 
-**Security, in short:** the PIN check runs before every page and API call ([`app/auth.py`](app/auth.py)). The login cookie holds a signature of the PIN, not the PIN itself. Wrong guesses are limited to 5 per address and 30 in total every 10 minutes.
+**Security, in short:** the PIN check runs before every page and API call ([`app/auth.py`](app/auth.py)). The login cookie holds a signature of the PIN made with a secret random key (`SESSION_SECRET`, or one the app creates and keeps next to the khata), never the PIN itself. Wrong guesses are limited to 5 per address and 30 in total every 10 minutes.
 
 ---
 

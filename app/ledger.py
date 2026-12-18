@@ -18,9 +18,18 @@ from pathlib import Path
 
 
 def default_db_path() -> Path:
-    """kirana.db in the project folder, or wherever KIRANA_DB_PATH points (e.g. a server disk)."""
+    """Where the khata file lives, in this order:
+    1. KIRANA_DB_PATH, if set;
+    2. on a Railway volume (Railway sets RAILWAY_VOLUME_MOUNT_PATH), so entries survive restarts;
+    3. kirana.db in the project folder (laptop)."""
     custom = os.getenv("KIRANA_DB_PATH", "").strip()
-    path = Path(custom) if custom else Path(__file__).resolve().parent.parent / "kirana.db"
+    volume = os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
+    if custom:
+        path = Path(custom)
+    elif volume:
+        path = Path(volume) / "kirana.db"
+    else:
+        path = Path(__file__).resolve().parent.parent / "kirana.db"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 

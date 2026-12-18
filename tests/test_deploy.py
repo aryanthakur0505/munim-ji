@@ -72,6 +72,35 @@ def test_db_path_setting(tmp_path, monkeypatch):
     assert default_db_path().name == "kirana.db"
 
 
+def test_cookie_key_is_random_and_kept_when_no_secret_is_set(tmp_path, monkeypatch):
+    monkeypatch.delenv("SESSION_SECRET", raising=False)
+    monkeypatch.setenv("KIRANA_DB_PATH", str(tmp_path / "data" / "kirana.db"))
+    first = auth._token("482913")
+    assert (tmp_path / "data" / ".session_secret").exists()  # saved next to the khata
+    assert auth._token("482913") == first                    # same key after a restart
+    monkeypatch.setenv("KIRANA_DB_PATH", str(tmp_path / "other" / "kirana.db"))
+    assert auth._token("482913") != first                    # a different server: different key
+
+
+def test_railway_volume_is_used_for_the_khata(tmp_path, monkeypatch):
+    monkeypatch.delenv("KIRANA_DB_PATH", raising=False)
+    monkeypatch.setenv("RAILWAY_VOLUME_MOUNT_PATH", str(tmp_path / "data"))
+    assert default_db_path() == tmp_path / "data" / "kirana.db"
+
+
+def test_hosted_detection(monkeypatch):
+    for k in ("RENDER", "RAILWAY_PROJECT_ID", "RAILWAY_ENVIRONMENT_NAME"):
+        monkeypatch.delenv(k, raising=False)
+    assert not auth.hosted()                                 # laptop
+    monkeypatch.setenv("RAILWAY_PROJECT_ID", "p-123")
+    assert auth.hosted()                                     # Railway
+
+
+def test_root_main_exposes_the_app():
+    import main as root_main                                 # what `uvicorn main:app` loads
+    assert root_main.app is main.app
+
+
 def test_demo_data_only_fills_an_empty_khata():
     lg = Ledger(connect(":memory:"))
     assert seed_demo(lg) is True

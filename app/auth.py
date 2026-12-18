@@ -22,6 +22,8 @@ from urllib.parse import parse_qs
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
+from .ledger import default_db_path
+
 COOKIE = "munim_login"
 COOKIE_DAYS = 30
 OPEN_PATHS = {"/login", "/health"}       # reachable without the PIN
@@ -29,6 +31,11 @@ MAX_FAILURES, WINDOW_S = 5, 600           # 5 wrong PINs per 10 minutes per addr
 MAX_FAILURES_ALL = 30                     # ...and 30 per 10 minutes in total
 _failures: dict[str, list[float]] = {}
 ALL = "*"
+
+
+def hosted() -> bool:
+    """True when running on a public host (Render or Railway), not on a laptop."""
+    return any(os.getenv(k) for k in ("RENDER", "RAILWAY_PROJECT_ID", "RAILWAY_ENVIRONMENT_NAME"))
 
 
 def shop_pin() -> str:
@@ -39,11 +46,21 @@ def enabled() -> bool:
     return bool(shop_pin())
 
 
+def _secret() -> bytes:
+    """The key that signs login cookies. Without a secret key, someone could make a cookie
+    for every possible PIN and test them against the API, skipping the wrong-PIN limit.
+    Use SESSION_SECRET if set; otherwise make a random one once and keep it next to the
+    khata file (on the server's volume), so logins also survive restarts."""
+    if os.getenv("SESSION_SECRET", "").strip():
+        return os.getenv("SESSION_SECRET").strip().encode()
+    path = default_db_path().parent / ".session_secret"
+    if not path.exists():
+        path.write_text(secrets.token_hex(32), encoding="utf-8")
+    return path.read_text(encoding="utf-8").strip().encode()
+
+
 def _token(pin: str) -> str:
-    # SESSION_SECRET (random, set by the host) makes the cookie impossible to forge
-    # even for someone who knows the PIN's length or format.
-    secret = os.getenv("SESSION_SECRET", "munim-ji").encode()
-    return hmac.new(secret, pin.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(_secret(), pin.encode(), hashlib.sha256).hexdigest()
 
 
 def is_logged_in(request: Request) -> bool:
@@ -120,7 +137,7 @@ async def login_submit(request: Request):
         return login_page("गलत PIN / Wrong PIN", 401)
     _failures.pop(who, None)
     response = RedirectResponse("/", status_code=303)
-    secure = request.url.scheme == "https" or bool(os.getenv("RENDER"))
+    secure = request.url.scheme == "https" or hosted()  # hosts serve HTTPS through their proxy
     response.set_cookie(COOKIE, _token(shop_pin()), max_age=COOKIE_DAYS * 86400,
                         httponly=True, samesite="lax", secure=secure)
     return response

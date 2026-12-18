@@ -33,8 +33,9 @@ LOG_FILE = ROOT / "logs" / "turns.jsonl"
 LOG_FILE.parent.mkdir(exist_ok=True)
 
 # On a public server the khata must not be open to anyone with the link.
-if os.getenv("RENDER") and not auth.enabled():
-    raise RuntimeError("SHOP_PIN is not set. Add it in the Render dashboard (Environment) before going live.")
+if auth.hosted() and not auth.enabled():
+    raise RuntimeError("SHOP_PIN is not set. Add it in your host's dashboard (Railway: Variables, "
+                       "Render: Environment) before going live.")
 
 app = FastAPI(title="Munim ji - kirana udhaar voice agent")
 app.middleware("http")(auth.gate)  # every request passes the shop-PIN check first (see auth.py)

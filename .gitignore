@@ -15,3 +15,4 @@ VIDEO_SCRIPT.md
 NOTES.md
 .venv/
 *.pyc
+.session_secret
