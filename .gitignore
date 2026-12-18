@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+kirana*.db
+logs/
+.claude/
+
+# Personal interview prep (not part of the project)
+Munim-ji-interview-guide.pdf
+Munim-ji-video-script.pdf
+Munim-ji-voice-note-script.pdf
+Voice-AI-Agents-Guide.pdf
+VIDEO_SCRIPT.md
+NOTES.md
+.venv/
+*.pyc

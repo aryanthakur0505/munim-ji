@@ -1,0 +1,8 @@
+google-genai>=2.33
+anthropic>=2.21
+fastapi
+uvicorn[standard]
+python-dotenv
+# tests only
+pytest
+httpx

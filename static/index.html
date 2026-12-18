@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Munim ji · Udhaar Khata</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a href="#/" class="brand">
+      <h1 data-t="appName">मुनीम जी</h1>
+      <p id="shop-name"></p>
+    </a>
+    <div class="head-actions">
+      <a href="#/munim" class="iconbtn" data-title="chatTitle" title="Munim ji">💬</a>
+      <a href="#/entries" class="iconbtn" data-title="entriesTitle" title="All entries">📒</a>
+      <button id="lang" class="pill" title="Screen text language">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Home: every customer and what they owe -->
+    <section id="view-home" class="view">
+      <div class="summary">
+        <div class="sum get"><small data-t="youWillGet"></small><strong id="sum-get">₹0</strong></div>
+        <div class="sum give"><small data-t="youWillGive"></small><strong id="sum-give">₹0</strong></div>
+      </div>
+      <a href="#/entries" class="all-link" data-t="seeAllEntries"></a>
+      <div class="toolbar">
+        <input id="search" data-ph="searchPh" autocomplete="off">
+        <button id="add-cust" data-t="addCustomer"></button>
+      </div>
+      <ul id="customers" class="custlist"></ul>
+      <p class="tap-hint" data-t="tapHint"></p>
+    </section>
+
+    <!-- 1b. All entries: every give and take, by day (the in-app register, instead of a CSV) -->
+    <section id="view-entries" class="view" hidden>
+      <div class="chat-head">
+        <a href="#/" class="iconbtn" aria-label="Back">←</a>
+        <h2 class="grow" data-t="allEntries"></h2>
+      </div>
+      <div id="filters" class="filters">
+        <button data-f="today" data-t="fToday"></button>
+        <button data-f="week" data-t="fWeek"></button>
+        <button data-f="month" data-t="fMonth"></button>
+        <button data-f="all" data-t="fAll"></button>
+      </div>
+      <div class="summary">
+        <div class="sum get"><small data-t="youGave"></small><strong id="e-gave">₹0</strong></div>
+        <div class="sum give"><small data-t="youGot"></small><strong id="e-got">₹0</strong></div>
+      </div>
+      <div class="entries-head">
+        <span data-t="entriesCol"></span><span data-t="youGave"></span><span data-t="youGot"></span>
+      </div>
+      <ul id="all-entries" class="entries"></ul>
+      <a href="/api/khata.csv" class="backup-link" data-t="backupCsv"></a>
+    </section>
+
+    <!-- 2. One customer's khata: You gave / You got -->
+    <section id="view-customer" class="view" hidden>
+      <div class="cust-head">
+        <a href="#/" class="iconbtn" aria-label="Back">←</a>
+        <div id="c-avatar" class="avatar"></div>
+        <div class="grow">
+          <h2 id="c-name"></h2>
+          <small id="c-sub"></small>
+        </div>
+      </div>
+      <div id="c-balance" class="balance-card">
+        <span id="c-bal-label"></span>
+        <strong id="c-bal-amt"></strong>
+      </div>
+      <a id="c-remind" class="wa-btn" target="_blank" rel="noopener" data-t="remind"></a>
+      <div class="entries-head">
+        <span data-t="entriesCol"></span><span data-t="youGave"></span><span data-t="youGot"></span>
+      </div>
+      <ul id="c-entries" class="entries"></ul>
+    </section>
+
+    <!-- 3. Munim ji: the voice assistant -->
+    <section id="view-munim" class="view" hidden>
+      <div class="chat-head">
+        <a href="#/" class="iconbtn" aria-label="Back">←</a>
+        <h2 class="grow" data-t="munimTitle"></h2>
+        <button id="reset" class="ghost small" data-t="newChat"></button>
+      </div>
+      <div id="chat" aria-live="polite">
+        <p class="hint" id="hint"></p>
+      </div>
+      <div id="pending" class="card hidden">
+        <div id="pending-text"></div>
+        <div class="row">
+          <button id="yes" data-t="yes"></button>
+          <button id="no" class="ghost" data-t="no"></button>
+        </div>
+      </div>
+      <div id="reminder" class="card hidden">
+        <div id="reminder-text"></div>
+        <a id="reminder-link" target="_blank" rel="noopener" data-t="sendWA"></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="gave-got" class="row" hidden>
+      <button id="btn-gave" class="gave" data-t="gaveBtn"></button>
+      <button id="btn-got" class="got" data-t="gotBtn"></button>
+    </div>
+    <div id="status"></div>
+    <div id="live"></div>
+    <div class="mic-row">
+      <button id="mic" aria-label="Hold to talk">
+        <span class="dot"></span><span id="mic-label"></span>
+      </button>
+      <!-- Conversation language: what you speak AND what Munim ji speaks. Separate from the
+           screen-text switch (हिं / EN) in the header. -->
+      <button id="voice-lang" title="Voice language"><small id="voice-lang-cap"></small><span id="voice-lang-name"></span></button>
+    </div>
+    <form id="type-form" hidden>
+      <input id="type-input" data-ph="typePh" autocomplete="off">
+      <button type="submit" class="ghost" data-t="send"></button>
+    </form>
+  </footer>
+
+  <!-- Typed entry: "You gave ₹" / "You got ₹" -->
+  <dialog id="entry-dlg">
+    <form id="entry-form">
+      <h3 id="entry-title"></h3>
+      <label class="amount-field">₹<input id="entry-amount" type="number" inputmode="numeric" min="1" step="1" required></label>
+      <input id="entry-items" data-ph="itemsPh" autocomplete="off">
+      <p id="entry-err" class="err"></p>
+      <div class="row">
+        <button type="button" id="entry-cancel" class="ghost" data-t="cancel"></button>
+        <button type="submit" id="entry-save" data-t="save"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- New customer -->
+  <dialog id="cust-dlg">
+    <form id="cust-form">
+      <h3 data-t="newCustTitle"></h3>
+      <input id="cust-name" data-ph="namePh" autocomplete="off" required>
+      <p id="cust-err" class="err"></p>
+      <div class="row">
+        <button type="button" id="cust-cancel" class="ghost" data-t="cancel"></button>
+        <button type="submit" data-t="save"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

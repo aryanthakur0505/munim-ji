@@ -1,0 +1,214 @@
+:root {
+  --bg: #fbf7f0;
+  --card: #ffffff;
+  --ink: #2b2118;
+  --muted: #7a6a58;
+  --accent: #c2410c;      /* brand */
+  --accent-soft: #fde7d9;
+  --gave: #c81e1e;        /* "you gave" = udhaar = money to collect */
+  --gave-soft: #fdecec;
+  --got: #15803d;         /* "you got" = payment received */
+  --got-soft: #e9f7ee;
+  --line: #eadfce;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg); color: var(--ink);
+  display: flex; flex-direction: column;
+  max-width: 560px; margin: 0 auto;
+}
+a { color: inherit; }
+
+/* ---------- header ---------- */
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; border-bottom: 1px solid var(--line);
+}
+.brand { text-decoration: none; }
+h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+header p { margin: 0; color: var(--muted); font-size: .8rem; }
+.head-actions { display: flex; gap: 8px; align-items: center; }
+.iconbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); text-decoration: none; font-size: 1.05rem; flex: none;
+}
+.pill {
+  border-radius: 999px; padding: 8px 14px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+}
+
+/* ---------- common ---------- */
+main { flex: 1; overflow-y: auto; padding: 12px 16px; }
+button {
+  font: inherit; border: 0; border-radius: 10px; padding: 10px 14px;
+  background: var(--accent); color: #fff; cursor: pointer;
+}
+button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+button.small { padding: 6px 10px; font-size: .85rem; }
+.row { display: flex; gap: 8px; }
+.row > button { flex: 1; }
+.grow { flex: 1; min-width: 0; }
+.err { color: var(--gave); font-size: .85rem; min-height: 1em; margin: 4px 0; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700;
+}
+.amt-gave { color: var(--gave); }
+.amt-got { color: var(--got); }
+
+/* ---------- home ---------- */
+.summary {
+  display: grid; grid-template-columns: 1fr 1fr; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+}
+.sum { padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.sum + .sum { border-left: 1px solid var(--line); }
+.sum small { color: var(--muted); font-size: .8rem; }
+.sum strong { font-size: 1.45rem; }
+.sum.get strong { color: var(--gave); }
+.sum.give strong { color: var(--got); }
+.toolbar { display: flex; gap: 8px; margin: 12px 0; }
+.toolbar input, dialog input, #type-input {
+  flex: 1; font: inherit; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; min-width: 0;
+}
+.custlist { list-style: none; margin: 0; padding: 0; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; }
+.custlist li {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer;
+}
+.custlist li + li { border-top: 1px solid var(--line); }
+.custlist li:hover { background: #fffaf4; }
+.custlist .who small, .custlist .bal small { display: block; color: var(--muted); font-size: .75rem; }
+.custlist .bal { text-align: right; font-weight: 700; }
+.custlist .empty { color: var(--muted); cursor: default; justify-content: center; text-align: center; }
+
+.all-link {
+  display: block; margin-top: 10px; padding: 10px 12px; border-radius: 12px; text-decoration: none;
+  background: var(--accent-soft); color: var(--accent); font-weight: 600; text-align: center;
+}
+.tap-hint { color: var(--muted); font-size: .8rem; text-align: center; margin: 8px 0 0; }
+
+/* ---------- all entries ---------- */
+.filters { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+.filters button {
+  flex: 1; padding: 8px 6px; font-size: .85rem; white-space: nowrap;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line);
+}
+.filters button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.entries li.dayhead {
+  display: block; padding: 6px 10px; background: #f6efe4; color: var(--muted);
+  font-size: .78rem; font-weight: 700;
+}
+.entries .who { font-weight: 700; cursor: pointer; text-decoration: underline dotted; }
+.backup-link { display: block; text-align: center; margin: 16px 0 4px; color: var(--muted); font-size: .8rem; }
+
+/* ---------- customer ---------- */
+.cust-head, .chat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cust-head h2, .chat-head h2 { margin: 0; font-size: 1.15rem; }
+.cust-head small { color: var(--muted); }
+.balance-card {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+}
+.balance-card strong { font-size: 1.6rem; }
+.balance-card.owes { background: var(--gave-soft); border-color: #f5c2c2; }
+.balance-card.owes strong { color: var(--gave); }
+.balance-card.advance { background: var(--got-soft); border-color: #b7e4c7; }
+.balance-card.advance strong { color: var(--got); }
+.wa-btn {
+  display: block; margin-top: 10px; text-align: center; padding: 10px;
+  background: #16a34a; color: #fff; border-radius: 10px; text-decoration: none;
+}
+.entries-head, .entries li {
+  display: grid; grid-template-columns: 1fr 84px 84px; gap: 6px; align-items: start;
+}
+.entries-head { margin-top: 14px; padding: 0 10px 6px; color: var(--muted); font-size: .75rem; }
+.entries-head span:not(:first-child) { text-align: right; }
+.entries { list-style: none; margin: 0; padding: 0; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; }
+.entries li { padding: 10px; font-size: .9rem; position: relative; }
+.entries li + li { border-top: 1px solid var(--line); }
+.entries .when { font-size: .75rem; color: var(--muted); }
+.entries .note { margin-top: 2px; }
+.entries .said { font-size: .72rem; color: var(--muted); font-style: italic; }
+.entries .runbal { font-size: .72rem; color: var(--muted); }
+.entries .cell { text-align: right; font-weight: 700; }
+.entries .cell.gave { color: var(--gave); background: var(--gave-soft); border-radius: 6px; padding: 2px 4px; }
+.entries .cell.got { color: var(--got); background: var(--got-soft); border-radius: 6px; padding: 2px 4px; }
+.entries .del {
+  background: none; color: var(--muted); padding: 0 4px; font-size: .75rem; margin-left: 6px;
+}
+.entries .del:hover { color: var(--gave); }
+.entries .empty { display: block; text-align: center; color: var(--muted); }
+
+/* ---------- Munim ji chat ---------- */
+#chat { display: flex; flex-direction: column; gap: 8px; }
+.hint { color: var(--muted); font-size: .9rem; line-height: 1.6; white-space: pre-line; }
+.msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; line-height: 1.4; }
+.msg.me { align-self: flex-end; background: var(--accent-soft); border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.msg.err { border-color: #dc2626; color: #b91c1c; }
+.msg small { display: block; color: var(--muted); font-size: .7rem; margin-top: 2px; }
+.card {
+  margin-top: 12px; background: #fff7ed; border: 2px solid var(--accent);
+  border-radius: 14px; padding: 12px;
+}
+.card .row { margin-top: 10px; }
+#reminder { border-color: #16a34a; background: #f0fdf4; }
+#reminder a {
+  display: block; margin-top: 10px; text-align: center; padding: 10px;
+  background: #16a34a; color: #fff; border-radius: 10px; text-decoration: none;
+}
+.hidden { display: none; }
+
+/* ---------- footer: You gave / You got + hold-to-talk mic ---------- */
+footer { padding: 8px 16px 14px; border-top: 1px solid var(--line); background: var(--bg); }
+#gave-got { margin-bottom: 8px; }
+#gave-got button { padding: 14px; font-size: 1.05rem; font-weight: 700; }
+button.gave { background: var(--gave); }
+button.got { background: var(--got); }
+#status { font-size: .78rem; color: var(--muted); text-align: center; }
+#live { min-height: 1.3em; text-align: center; font-size: .95rem; margin: 2px 0 4px; }
+.mic-row { display: flex; gap: 8px; }
+#voice-lang {
+  flex: none; min-width: 84px; padding: 6px 10px; border-radius: 16px;
+  background: var(--card); color: var(--accent); border: 2px solid var(--accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 700; line-height: 1.2;
+}
+#voice-lang small { font-weight: 400; font-size: .7rem; color: var(--muted); }
+#mic {
+  flex: 1; padding: 16px; font-size: 1.1rem; border-radius: 16px;
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none;
+}
+#mic .dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; opacity: .6; }
+#mic.listening { background: #b91c1c; }
+#mic.listening .dot { opacity: 1; animation: pulse 1s infinite; }
+#mic.busy { background: var(--muted); }
+@keyframes pulse { 50% { transform: scale(1.5); } }
+#type-form { display: flex; gap: 8px; margin-top: 8px; }
+
+/* ---------- dialogs ---------- */
+dialog {
+  border: 0; border-radius: 16px; padding: 16px; width: min(92vw, 420px);
+  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+dialog::backdrop { background: rgba(43,33,24,.45); }
+dialog h3 { margin: 0 0 12px; }
+dialog form { display: flex; flex-direction: column; gap: 10px; }
+.amount-field {
+  display: flex; align-items: center; gap: 6px; font-size: 1.6rem; font-weight: 700;
+  border: 2px solid var(--line); border-radius: 12px; padding: 4px 12px;
+}
+.amount-field input { border: 0; font-size: 1.6rem; font-weight: 700; padding: 6px 0; outline: none; }
+dialog.gave .amount-field { border-color: var(--gave); color: var(--gave); }
+dialog.got .amount-field { border-color: var(--got); color: var(--got); }
+dialog.gave #entry-save { background: var(--gave); }
+dialog.got #entry-save { background: var(--got); }
